@@ -1,0 +1,93 @@
+# Default generic values for vts-aks-helm.
+# Override per environment using environments/values-<env>.yaml
+
+tenantName: "app1-team"
+fullnameOverride: ""
+
+image:
+  repository: "artifactory.internal.cloud.corp/enterprise-docker-release-local/vts/opentext_vts_linux_ubuntu"
+  tag: ""
+  digest: "" # Set immutable sha256 digest in enterprise environments
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 54345
+  runAsGroup: 54345
+  fsGroup: 54345
+  seccompProfile:
+    type: RuntimeDefault
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  runAsNonRoot: true
+  runAsUser: 54345
+  runAsGroup: 54345
+  capabilities:
+    drop:
+      - ALL
+
+resources:
+  requests:
+    cpu: "500m"
+    memory: "1Gi"
+  limits:
+    cpu: "2000m"
+    memory: "4Gi"
+
+nodeSelector: {}
+# Example for dedicated User Node Pool in Enterprise AKS:
+# nodeSelector:
+#   workload: vts
+
+persistence:
+  enabled: true
+  storageClassName: "managed-csi"
+  accessMode: ReadWriteOnce
+  size: "30Gi"
+
+service:
+  type: ClusterIP
+  port: 443
+  targetPort: 8443
+
+# Ingress mode: "none" (sandbox LoadBalancer), "appgw" (Private Application Gateway / AGIC), or "istio"
+ingress:
+  mode: "appgw"
+  host: "vts-app1.internal.cloud.corp"
+  tlsSecretName: "vts-app1-tls-cert"
+  istioGatewaySelector: "ingressgateway"
+  appgwHealthProbePath: "/"
+
+# Set create: false in Enterprise AKS when Azure Key Vault CSI / ExternalSecrets manages the Secret
+secret:
+  create: false
+  name: "vts-app1-credentials"
+  adminUser: "vtsadmin"
+  adminPassword: "*****"
+  readonlyUser: "tester"
+  readonlyPassword: "*****"
+
+tls:
+  secretName: "vts-app1-tls-cert"
+  ciphers: "ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256"
+
+vts:
+  maxInstancesAllowed: 50
+  requireBasicAuthForAPI: true
+  logLevel: "error"
+
+probes:
+  startup:
+    periodSeconds: 5
+    failureThreshold: 24
+  readiness:
+    periodSeconds: 10
+    timeoutSeconds: 3
+    failureThreshold: 3
+  liveness:
+    periodSeconds: 20
+    timeoutSeconds: 3
+    failureThreshold: 3

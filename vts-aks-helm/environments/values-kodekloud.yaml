@@ -1,0 +1,41 @@
+# KodeKloud Azure Playground Sandbox Values
+# Deploys with Docker Hub image, managed-csi (Standard SSD), LoadBalancer, and inline test Secret.
+
+tenantName: "app1-team"
+
+image:
+  repository: "performancetesting/opentext_vts_linux_ubuntu"
+  tag: "26.1"
+  digest: ""
+
+resources:
+  requests:
+    cpu: "500m"
+    memory: "1Gi"
+  limits:
+    cpu: "1500m"
+    memory: "3Gi"
+
+persistence:
+  enabled: true
+  storageClassName: "managed-csi"
+  size: "10Gi"
+
+service:
+  type: LoadBalancer
+  port: 443
+  targetPort: 8443
+
+ingress:
+  mode: "none"
+
+secret:
+  create: true
+  name: "vts-app1-credentials"
+  adminUser: "vtsadmin"
+  adminPassword: "SandboxAdmin123!"
+  readonlyUser: "tester"
+  readonlyPassword: "SandboxUser123!"
+
+tls:
+  secretName: "vts-app1-tls-cert"
