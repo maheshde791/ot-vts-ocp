@@ -1,0 +1,43 @@
+# Enterprise Cloud Landing Zone - TEST Environment Values
+# Aligned with Budgetary Guidance: Dedicated User Node Pool, ZRS data disk, Private AppGW / Istio, ClusterIP.
+
+tenantName: "app1-team"
+
+image:
+  repository: "artifactory.internal.cloud.corp/enterprise-docker-release-local/vts/opentext_vts_linux_ubuntu"
+  digest: "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+
+nodeSelector:
+  workload: vts
+
+resources:
+  requests:
+    cpu: "1000m"
+    memory: "2Gi"
+  limits:
+    cpu: "4000m"
+    memory: "8Gi"
+
+persistence:
+  enabled: true
+  storageClassName: "managed-csi-zrs"
+  size: "30Gi"
+
+service:
+  type: ClusterIP
+  port: 443
+  targetPort: 8443
+
+ingress:
+  mode: "appgw"
+  host: "vts-app1-test.internal.cloud.corp"
+  tlsSecretName: "vts-app1-tls-cert"
+
+secret:
+  create: false
+  name: "vts-app1-credentials"
+  adminUser: "vtsadmin"
+  readonlyUser: "tester"
+
+tls:
+  secretName: "vts-app1-tls-cert"

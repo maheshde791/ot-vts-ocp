@@ -1,0 +1,6 @@
+apiVersion: v2
+name: vts-aks-helm
+description: Enterprise Helm chart for OpenText Virtual Table Server (VTS) 26.1 on Azure AKS
+type: application
+version: 1.0.0
+appVersion: "26.1"

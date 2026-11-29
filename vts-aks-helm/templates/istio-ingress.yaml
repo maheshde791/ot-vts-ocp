@@ -1,0 +1,42 @@
+{{- if eq .Values.ingress.mode "istio" }}
+apiVersion: networking.istio.io/v1beta1
+kind: Gateway
+metadata:
+  name: {{ include "vts.fullname" . }}-gateway
+  labels:
+    {{- include "vts.labels" . | nindent 4 }}
+spec:
+  selector:
+    istio: {{ .Values.ingress.istioGatewaySelector }}
+  servers:
+  - port:
+      number: 443
+      name: https
+      protocol: HTTPS
+    tls:
+      mode: SIMPLE
+      credentialName: {{ .Values.ingress.tlsSecretName }}
+    hosts:
+    - {{ .Values.ingress.host | quote }}
+---
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: {{ include "vts.fullname" . }}-virtualservice
+  labels:
+    {{- include "vts.labels" . | nindent 4 }}
+spec:
+  hosts:
+  - {{ .Values.ingress.host | quote }}
+  gateways:
+  - {{ include "vts.fullname" . }}-gateway
+  http:
+  - match:
+    - uri:
+        prefix: /
+    route:
+    - destination:
+        host: {{ printf "%s-service.%s.svc.cluster.local" (include "vts.fullname" .) .Release.Namespace }}
+        port:
+          number: {{ .Values.service.port }}
+{{- end }}
